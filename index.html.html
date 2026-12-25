@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ramo de tulipanes</title>
+<meta name="claude:search" content="Ilustración animada de un ramo de siete tulipanes envuelto en papel con listón, que se dibuja solo trazo por trazo sobre fondo azul noche, con degradados suaves en los pétalos. Debajo aparece una dedicatoria personalizable y un botón para volver a dibujarlo. Tiene un marco fino, ramitas de gypsophila y pétalos que caen despacio. Parecido a una tarjeta digital romántica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,300&family=Instrument+Sans:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a131c; --line:#f1e8d8; --muted:#a3b3bb;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;min-height:100%;background:var(--bg);color:var(--line);
+  background-image:radial-gradient(ellipse 70% 55% at 50% 36%,#172b3e 0%,var(--bg) 72%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px 20px 32px;font-family:var(--sans);
+}
+svg{width:min(90vw,540px);max-height:72vh;height:auto;overflow:visible}
+.sh,.ln,.st{stroke:var(--line);stroke-width:1.1;stroke-linejoin:round;stroke-linecap:round;
+  stroke-dasharray:1;stroke-dashoffset:1}
+.ln{fill:none;animation:draw var(--t) cubic-bezier(.5,0,.3,1) var(--d) forwards}
+.st{fill:none;stroke-width:2.4;
+  animation:draw var(--t) cubic-bezier(.5,0,.3,1) var(--d) forwards,
+            green 1.4s ease calc(var(--d) + var(--t)) forwards}
+.sh{fill:var(--c);fill-opacity:0;
+  animation:draw var(--t) cubic-bezier(.5,0,.3,1) var(--d) forwards,
+            fillin 1.4s ease calc(var(--d) + var(--t) * .6) forwards,
+            soft 1.6s ease calc(var(--d) + var(--t) + .6s) forwards}
+.hl{stroke-width:.9;stroke-opacity:.75}
+.glow{opacity:0;animation:fade 5s ease 1s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fillin{to{fill-opacity:var(--fo,1)}}
+@keyframes soft{to{stroke-opacity:.28}}
+@keyframes green{to{stroke:#7ea286}}
+@keyframes fade{to{opacity:1}}
+.cap{text-align:center;margin-top:10px;opacity:0;animation:rise 2s ease 9.5s forwards}
+.cap h1{font-family:var(--serif);font-style:italic;font-weight:300;font-size:clamp(2rem,6vw,2.9rem);
+  margin:0 0 8px;letter-spacing:.01em}
+.cap p{margin:0 auto;max-width:34ch;font-size:1rem;line-height:1.6;color:var(--muted)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+button{margin-top:20px;background:none;border:0;color:var(--muted);font:inherit;font-size:.9rem;
+  padding:8px 4px;cursor:pointer;border-bottom:1px solid transparent;opacity:0;animation:rise 1.5s ease 10.5s forwards}
+button:hover{color:var(--line);border-bottom-color:var(--line)}
+button:focus-visible{outline:2px solid var(--line);outline-offset:4px}
+.frame{position:fixed;inset:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px)) 12px;border:1px solid rgba(241,232,216,.2);pointer-events:none;opacity:0;animation:fade 3s ease .3s forwards}
+.frame::after{content:"";position:absolute;inset:6px;border:1px solid rgba(241,232,216,.09)}
+.sp{stroke:#9db8a2;stroke-width:.8}
+.dot{fill:#f1e8d8;opacity:0;animation:dotin .9s ease var(--d) forwards}
+@keyframes dotin{to{opacity:.85}}
+.orn{display:block;width:120px;height:12px;max-height:none;margin:0 auto 10px;opacity:.8}
+.cap .date{margin-top:10px;font-family:var(--serif);font-style:italic;font-size:.95rem}
+.petal{opacity:0;animation:fall var(--t) ease-in-out var(--d) infinite;transform-box:fill-box;transform-origin:center}
+@keyframes fall{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:.7}100%{opacity:0;transform:translate(var(--dx),430px) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01s!important;animation-delay:0s!important}
+  .petal{display:none}
+}
+</style>
+</head>
+<body>
+<div class="frame" aria-hidden="true"></div>
+<svg id="art" viewBox="0 0 600 730" role="img" aria-label="Ramo de tulipanes envuelto en papel, dibujado a mano"></svg>
+<div class="cap" id="cap"><h1 id="title"></h1><svg class="orn" viewBox="0 0 120 12" aria-hidden="true"><path d="M0 6H46M74 6H120" stroke="#f1e8d8" stroke-opacity=".45" stroke-width="1" fill="none"/><path d="M60 1.5L65.5 6L60 10.5L54.5 6Z" fill="#d4678c"/></svg><p id="note"></p><p class="date" id="date"></p></div>
+<button id="replay" type="button">Volver a dibujar</button>
+
+<script>
+// Edita estos textos para personalizar la dedicatoria.
+const TEXTO = {
+  titulo: "Para ti",
+  nota: "Un ramo que no se marchita.",
+  fecha: "" // opcional, por ejemplo: "13 de diciembre de 2026"
+};
+
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("art");
+const cap = document.getElementById("cap");
+const btn = document.getElementById("replay");
+document.getElementById("title").textContent = TEXTO.titulo;
+document.getElementById("note").textContent = TEXTO.nota;
+const dateEl = document.getElementById("date");
+if (TEXTO.fecha) dateEl.textContent = TEXTO.fecha; else dateEl.hidden = true;
+
+// Partes de un tulipán, con la base de la flor en (0,0)
+const BACK  = "M-27 0 C-35 -30 -31 -62 -23 -82 L-11 -62 L0 -90 L11 -62 L23 -82 C31 -62 35 -30 27 0 C14 13 -14 13 -27 0Z";
+const LEFT  = "M-27 -1 C-35 -30 -31 -60 -23 -81 C-12 -64 -6 -40 -2 6 C-12 10 -22 8 -27 -1Z";
+const RIGHT = "M27 -1 C35 -30 31 -60 23 -81 C12 -64 6 -40 2 6 C12 10 22 8 27 -1Z";
+const FRONT = "M-18 4 C-26 -28 -14 -58 0 -90 C14 -58 26 -28 18 4 C8 13 -8 13 -18 4Z";
+const HIGH  = "M-5 -64 C-9 -42 -9 -20 -6 -4";
+
+// Orden de dibujo: de atrás hacia adelante. c = [oscuro, medio, claro]
+const TULIPANES = [
+  { x:118, y:335, a:-34, s:.88,  c:["#b8543f","#e8886d","#f8cdb9"] },
+  { x:482, y:335, a:34,  s:.88,  c:["#7d3d7a","#b874ab","#e6b7d8"] },
+  { x:195, y:228, a:-17, s:1,    c:["#962f58","#d4678c","#f3aec6"] },
+  { x:405, y:228, a:17,  s:1,    c:["#b8493f","#e88e86","#fbd0c8"] },
+  { x:300, y:172, a:0,   s:1.15, c:["#7f2a4e","#c8587f","#f0a3bf"] },
+  { x:238, y:305, a:-9,  s:.95,  c:["#bd6e7e","#efb2bd","#fde3e4"] },
+  { x:362, y:305, a:9,   s:.95,  c:["#6f2548","#b44a7a","#e486ab"] }
+];
+
+let defs;
+function mk(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  (parent || svg).appendChild(e);
+  return e;
+}
+function lg(id, stops){
+  const g = mk("linearGradient", { id, x1:0, y1:1, x2:0, y2:0 }, defs);
+  stops.forEach(([o,c]) => mk("stop", { offset:o, "stop-color":c }, g));
+}
+function draw(d, cls, delay, dur, fill, fo, parent){
+  const p = mk("path", { d, class: cls, pathLength: 1 }, parent);
+  p.style.setProperty("--d", delay + "s");
+  p.style.setProperty("--t", dur + "s");
+  if (fill) p.style.setProperty("--c", fill);
+  if (fo) p.style.setProperty("--fo", fo);
+  return p;
+}
+
+function build(){
+  svg.innerHTML = "";
+  defs = mk("defs", {});
+  const TIE = { x:300, y:575 };
+
+  // Resplandor suave detrás del ramo
+  const rg = mk("radialGradient", { id:"glow" }, defs);
+  mk("stop", { offset:0, "stop-color":"#d4678c", "stop-opacity":.22 }, rg);
+  mk("stop", { offset:1, "stop-color":"#d4678c", "stop-opacity":0 }, rg);
+  mk("ellipse", { cx:300, cy:290, rx:300, ry:300, fill:"url(#glow)", class:"glow" });
+
+  // Degradados
+  lg("leaf", [[0,"#314f40"],[1,"#86ab90"]]);
+  lg("paper", [[0,"#c9b4a0"],[1,"#f3e8d8"]]);
+  lg("wine", [[0,"#5e1f3d"],[1,"#a8416b"]]);
+  TULIPANES.forEach((t,i) => {
+    lg(`b${i}`, [[0,t.c[0]],[1,t.c[1]]]);
+    lg(`s${i}`, [[0,t.c[0]],[.75,t.c[1]]]);
+    lg(`f${i}`, [[0,t.c[1]],[1,t.c[2]]]);
+  });
+
+  // Hojas
+  [
+    "M296 585 C236 520 150 480 74 410 C168 418 266 470 296 585Z",
+    "M304 585 C364 520 450 480 526 410 C432 418 334 470 304 585Z",
+    "M296 585 C264 548 226 520 176 506 C232 500 278 540 296 585Z",
+    "M304 585 C336 548 374 520 424 506 C368 500 322 540 304 585Z"
+  ].forEach((d,i) => draw(d, "sh", .3 + i*.45, 2.4, "url(#leaf)", .9));
+  draw("M296 585 C232 500 150 456 80 414", "ln hl", 1.4, 1.8);
+  draw("M304 585 C368 500 450 456 520 414", "ln hl", 1.8, 1.8);
+
+  // Tallos
+  TULIPANES.forEach((t,i) => {
+    const r = t.a * Math.PI / 180, dd = 10 * t.s;
+    const sx = t.x - dd * Math.sin(r), sy = t.y + dd * Math.cos(r);
+    const ex = TIE.x + (i - 3) * 4;
+    const cx = sx + (ex - sx) * .2, cy = sy + (TIE.y - sy) * .5;
+    draw(`M${sx.toFixed(1)} ${sy.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${ex} ${TIE.y}`,
+         "st", 1.2 + i*.3, 2);
+  });
+
+  // Gypsophila: ramitas con florecitas
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  [[70,250],[530,250],[130,130],[470,130],[235,78],[365,78],[38,385],[562,385]].forEach(([ex,ey],i) => {
+    const cx = 300 + (ex - 300) * .25, cy = TIE.y + (ey - TIE.y) * .55;
+    const d0 = 3 + i*.25;
+    draw(`M${300 + (i - 3.5) * 3} ${TIE.y} Q${cx} ${cy} ${ex} ${ey}`, "ln sp", d0, 2);
+    for (let k = 0; k < 7; k++){
+      const u = .62 + k*.055, w = 1 - u;
+      const px = w*w*300 + 2*w*u*cx + u*u*ex + (rnd() - .5) * 16;
+      const py = w*w*TIE.y + 2*w*u*cy + u*u*ey + (rnd() - .5) * 16;
+      const c = mk("circle", { cx:px.toFixed(1), cy:py.toFixed(1), r:(1.8 + rnd()*1.6).toFixed(1), class:"dot" });
+      c.style.setProperty("--d", (d0 + 1.7 + k*.09) + "s");
+    }
+  });
+
+  // Papel de envolver
+  draw("M168 546 C228 574 372 574 432 546 L312 722 L288 722Z", "sh", 4.4, 2.2, "url(#paper)", .96);
+  draw("M226 566 L294 706", "ln hl", 5.6, 1.2);
+  draw("M374 566 L306 706", "ln hl", 5.8, 1.2);
+
+  // Listón
+  draw("M206 598 C258 624 342 624 394 598 L388 616 C340 642 260 642 212 616Z", "sh", 6.2, 1.4, "url(#wine)", 1);
+  draw("M300 632 C268 608 240 616 248 638 C255 656 290 648 300 632 C310 648 345 656 352 638 C360 616 332 608 300 632Z",
+       "sh", 6.8, 1.4, "url(#wine)", 1);
+  draw("M298 636 C290 664 280 684 268 702", "ln", 7.4, 1);
+  draw("M302 636 C310 664 320 684 332 702", "ln", 7.4, 1);
+
+  // Flores
+  TULIPANES.forEach((t,i) => {
+    const g = mk("g", { transform:`translate(${t.x} ${t.y}) rotate(${t.a}) scale(${t.s})` });
+    const d0 = 2.4 + i*.6;
+    draw(BACK,  "sh", d0,       1.6, `url(#b${i})`, 1, g);
+    draw(LEFT,  "sh", d0 + .5,  1.5, `url(#s${i})`, 1, g);
+    draw(RIGHT, "sh", d0 + .7,  1.5, `url(#s${i})`, 1, g);
+    draw(FRONT, "sh", d0 + 1.1, 1.5, `url(#f${i})`, 1, g);
+    draw(HIGH,  "ln hl", d0 + 2, 1, null, null, g);
+  });
+
+  // Pétalos que caen despacio al terminar
+  [[150,70,"#d4678c"],[262,30,"#f3aec6"],[385,55,"#e88e86"],[470,100,"#b874ab"],[70,130,"#fbd0c8"]].forEach(([px,py,col],i) => {
+    const g = mk("g", { transform:`translate(${px} ${py})` });
+    const p = mk("path", { d:"M0 0 C6 -7 15 -3 12 8 C9 17 1 14 0 0Z", fill:col, class:"petal" }, g);
+    p.style.setProperty("--d", (11 + i*3.2) + "s");
+    p.style.setProperty("--t", (15 + i*2.5) + "s");
+    p.style.setProperty("--dx", ((i % 2 ? 40 : -40) - i*6) + "px");
+    p.style.setProperty("--r", (i % 2 ? 220 : -260) + "deg");
+  });
+
+  // Reinicia el texto y el botón
+  [cap, btn].forEach(el => { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; });
+}
+
+btn.addEventListener("click", build);
+build();
+</script>
+</body>
+</html>
